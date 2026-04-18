@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FitTrack - Territory Fitness Tracker
+
+A gamified health platform where real-world movement translates into digital territory ownership.
+
+## Features
+
+- **Cyber-Glass UI**: Modern dark mode with glowing accents and glassmorphism.
+- **Zero Gravity Hero**: Interactive particle simulation on the landing page.
+- **Live Tracking**: Real-time GPS tracking with trail rendering using Mapbox.
+- **Social Sync**: Watch other players move on the map in real-time.
+- **Micro-interactions**: Smooth transitions and pulsing HUD elements.
+
+## Tech Stack
+
+- **Frontend**: Next.js 14, Tailwind CSS, Framer Motion, Shadcn UI.
+- **Mapping**: Mapbox GL JS, @turf/turf.
+- **Real-time**: Socket.io.
+- **Icons**: Lucide React.
 
 ## Getting Started
 
-First, run the development server:
+1. **Install Dependencies**:
+   ```bash
+   npm install
+   ```
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+2. **Environment Variables**:
+   Create a `.env.local` file in the root and add:
+   ```env
+   NEXT_PUBLIC_MAPBOX_TOKEN=your_mapbox_token_here
+   NEXT_PUBLIC_SOCKET_URL=http://localhost:3001
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3. **Run Dev Server**:
+   ```bash
+   npm run dev
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Key Components
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/components/ui/particle-effect-for-hero.tsx`: The anti-gravity particle engine.
+- `src/components/map/live-map.tsx`: Core mapping loop and tracking logic.
+- `src/hooks/use-location-tracker.ts`: High-accuracy geolocation hook.
+- `src/components/auth/login-form.tsx`: Cyber-glass themed login interface.
 
-## Learn More
+## Implementation Details
 
-To learn more about Next.js, take a look at the following resources:
+### Territory Logic
+Paths are rendered as GeoJSON polylines. When a session is stopped, the path is intended to be sent to a MongoDB backend (using 2dsphere indexes) to calculate territory polygons.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Real-Time Sync
+The app uses Socket.io to broadcast `location-update` events. Other clients listen for `rival-location` to render markers for active players.
