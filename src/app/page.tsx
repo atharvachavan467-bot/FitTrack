@@ -165,7 +165,7 @@ export default function Home() {
           </motion.div>
           
           <div className="hidden lg:flex items-center gap-8 pointer-events-auto">
-             <Link href="/login" className="px-8 py-3 glass-3d border-white/5 bg-white/5 rounded-xl text-[10px] font-black uppercase tracking-[0.3em] hover:bg-primary hover:text-white transition-all">INIT_SESSION</Link>
+             <Link href="/login" className="px-8 py-3 glass-3d border-white/5 bg-white/5 rounded-xl text-[10px] font-black uppercase tracking-[0.3em] hover:bg-primary hover:text-white transition-all">INIT SESSION</Link>
           </div>
       </nav>
 
@@ -209,7 +209,7 @@ export default function Home() {
 
       <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
          <div className="absolute right-6 top-6 lg:right-16 lg:top-16 flex flex-col items-end gap-2">
-            <span className="text-[9px] font-mono text-primary font-black animate-pulse tracking-[0.3em]">GEOSPATIAL_SYNC_ACTIVE</span>
+            <span className="text-[9px] font-mono text-primary font-black animate-pulse tracking-[0.3em]">GEOSPATIAL SYNC ACTIVE</span>
             <div className="h-[1px] w-32 bg-primary/20 relative overflow-hidden">
                <motion.div animate={{ left: ["-100%", "200%"] }} transition={{ duration: 3, repeat: Infinity }} className="absolute inset-y-0 w-20 bg-primary/60" />
             </div>
@@ -236,16 +236,16 @@ export default function Home() {
               <div className="space-y-8 lg:border-l lg:border-primary/40 lg:pl-16 relative">
                  <motion.div className="inline-flex items-center gap-4 px-6 py-2 rounded-full glass-3d border-primary/30 bg-primary/10 text-primary text-[10px] font-black uppercase tracking-[0.5em] shadow-[0_0_30px_rgba(66,133,244,0.1)]">
                     <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                    Protocol_01: FitTrack // Operational_Nexus
+                    Protocol 01: FitTrack // Operational Nexus
                  </motion.div>
                  
                  <h1 className="text-6xl sm:text-8xl md:text-9xl lg:text-[11.5rem] font-black tracking-tighter italic leading-[0.75] uppercase transition-all select-none">
                     <motion.span whileHover={{ x: 20, color: "#4285F4" }} className="block text-white">DOMINATE</motion.span>
-                    <motion.span whileHover={{ x: -20, scale: 1.02 }} className="block holographic-text mt-4 skew-x-[-10deg]">THE_MESH.</motion.span>
+                    <motion.span whileHover={{ x: -20, scale: 1.02 }} className="block holographic-text mt-4 skew-x-[-10deg]">THE MESH.</motion.span>
                  </h1>
                  
                  <p className="text-base sm:text-lg lg:text-2xl text-white/50 leading-relaxed max-w-2xl font-medium tracking-tight mx-auto lg:mx-0">
-                    Transmute every physical heartbeat into <span className="text-primary font-black italic brightness-125">GEOPOLITICAL_POWER.</span> Your movement is our currency.
+                    Transmute every physical heartbeat into <span className="text-primary font-black italic brightness-125">GEOPOLITICAL POWER.</span> Your movement is our currency.
                  </p>
               </div>
 
@@ -258,7 +258,7 @@ export default function Home() {
                  <Link href="/login" className="w-full sm:w-auto">
                     <motion.div whileHover={{ scale: 1.05 }} className="px-12 lg:px-20 py-6 lg:py-8 glass-3d bg-primary text-white font-black text-xl lg:text-2xl italic tracking-tighter rounded-[2.5rem] shadow-[0_0_60px_rgba(66,133,244,0.4)] flex items-center justify-center gap-6 group cursor-pointer overflow-hidden relative">
                        <span className="relative z-10 flex items-center gap-6">
-                         INIT_DOMAIN_SYNC
+                         START
                          <ArrowRight className="group-hover:translate-x-4 transition-transform duration-500" />
                        </span>
                        <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
@@ -271,7 +271,7 @@ export default function Home() {
               <div className="glass-3d p-10 rounded-[4rem] bg-black/60 border-white/10 space-y-12 shadow-2xl transition-all duration-700 group-hover:border-primary/30">
                   <div className="flex justify-between items-start">
                     <div className="space-y-2">
-                      <p className="text-[10px] font-mono tracking-[0.5em] text-primary font-black uppercase">TACTICAL_FEED</p>
+                      <p className="text-[10px] font-mono tracking-[0.5em] text-primary font-black uppercase">TACTICAL FEED</p>
                       <h3 className="text-4xl font-black italic text-white uppercase tracking-tighter holographic-text">ENCRYPTED</h3>
                     </div>
                     <Radio size={32} className="text-primary animate-pulse" />
@@ -302,8 +302,8 @@ export default function Home() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
                 <FeatureCard icon={Zap} title="TELEMETRY" desc="GPS-locking sequences map physical exertion to hyper-fidelity digital territories." delay={0.1} />
                 <FeatureCard icon={Shield} title="ENCRYPTION" desc="Proprietary anti-spoof algorithms secure your domain against identity theft." delay={0.2} />
-                <FeatureCard icon={Globe} title="MESH_NET" desc="Synchronized network spanning all active nodes for real-time global dominance." delay={0.3} />
-                <FeatureCard icon={Power} title="ALPHA_CORE" desc="Built on strategic Next.js 15 kernels for unparalleled low-latency interactions." delay={0.4} />
+                <FeatureCard icon={Globe} title="MESH NET" desc="Synchronized network spanning all active nodes for real-time global dominance." delay={0.3} />
+                <FeatureCard icon={Power} title="ALPHA CORE" desc="Built on strategic Next.js 15 kernels for unparalleled low-latency interactions." delay={0.4} />
             </div>
         </div>
       </section>
@@ -312,11 +312,11 @@ export default function Home() {
       <section className="relative z-10 py-48 px-6 bg-white/[0.01] border-y border-white/5">
          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-24 items-center">
             <div className="lg:col-span-2 space-y-16">
-               <h3 className="text-4xl md:text-6xl font-black italic tracking-tighter uppercase holographic-text">Mesh_Network_Latency</h3>
+               <h3 className="text-4xl md:text-6xl font-black italic tracking-tighter uppercase holographic-text">Mesh Network Latency</h3>
                <div className="space-y-12">
-                  <StatBar label="Sector_01 [Tokyo]" value="8.4ms" progress="92%" color="bg-primary" />
-                  <StatBar label="Sector_04 [NYC]" value="12.7ms" progress="74%" color="bg-blue-500" />
-                  <StatBar label="Sector_09 [LDN]" value="9.1ms" progress="85%" color="bg-purple-500" />
+                  <StatBar label="Sector 01 [Tokyo]" value="8.4ms" progress="92%" color="bg-primary" />
+                  <StatBar label="Sector 04 [NYC]" value="12.7ms" progress="74%" color="bg-blue-500" />
+                  <StatBar label="Sector 09 [LDN]" value="9.1ms" progress="85%" color="bg-purple-500" />
                </div>
             </div>
             
@@ -400,7 +400,7 @@ function FeatureCard({ icon: Icon, title, desc, delay }: { icon: any, title: str
                   <h3 className="font-black text-2xl lg:text-3xl tracking-tighter group-hover:text-primary transition-colors uppercase italic">{title}</h3>
                   <p className="text-[11px] text-white/30 leading-relaxed font-mono font-black uppercase tracking-[0.2em] group-hover:text-white/60 transition-colors">{desc}</p>
                 </div>
-                <div className="absolute top-6 left-6 text-[8px] font-mono font-black text-white/10 uppercase tracking-[0.5em] group-hover:text-primary/40">PROTOCOL_V.{delay * 10}</div>
+                <div className="absolute top-6 left-6 text-[8px] font-mono font-black text-white/10 uppercase tracking-[0.5em] group-hover:text-primary/40">PROTOCOL V.{delay * 10}</div>
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
             </motion.div>
         </motion.div>
