@@ -8,8 +8,9 @@ import { useLocationTracker } from '@/hooks/use-location-tracker';
 import { useSocket } from '@/context/socket-context';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Play, Square, Navigation2, Users, WifiOff, Zap, ShieldAlert } from 'lucide-react';
+import { Play, Square, Navigation2, Users, WifiOff, Zap, ShieldAlert, Footprints, Bike, X } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import { motion } from "framer-motion";
 
 import { SessionSummary } from './session-summary';
 
@@ -26,6 +27,8 @@ export function LiveMap() {
   const [isOnline, setIsOnline] = useState(true);
   const [hasCentered, setHasCentered] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
+  const [showModeSelector, setShowModeSelector] = useState(false);
+  const [activityMode, setActivityMode] = useState<'walking' | 'cycling' | null>(null);
   const [lastSession, setLastSession] = useState<any>(null);
   
   const { points, currentLocation, error, elapsedTime, steps } = useLocationTracker(isTracking);
@@ -61,9 +64,10 @@ export function LiveMap() {
       attributionControl: false
     });
 
-    // Use High-Detail OSM Standard tiles for maximum tactical data
+    // Use Standard OpenStreetMap for the clean, colorful look shown in the reference
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(mapRef.current);
 
     // Add Attribution manually at bottom right
@@ -248,119 +252,174 @@ export function LiveMap() {
       )}
 
       {/* Top HUD */}
-      <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 w-full max-w-lg px-4 flex justify-between gap-4 pointer-events-none">
-         <div className="flex-1 flex items-center gap-3 px-4 py-2 rounded-full border border-white/10 bg-black/40 backdrop-blur-md pointer-events-auto">
-            <Zap size={16} className="text-yellow-500" />
+      <motion.div 
+        initial={{ y: -100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        className="absolute top-8 left-1/2 -translate-x-1/2 z-10 w-full max-w-xl px-4 flex justify-between gap-6 pointer-events-none"
+      >
+         <div className="flex-1 flex items-center gap-4 px-6 py-3 rounded-2xl glass border-white/10 pointer-events-auto group shadow-2xl">
+            <div className="relative">
+              <Zap size={20} className="text-orange-500 drop-shadow-[0_0_8px_rgba(249,115,22,0.6)] animate-pulse" />
+              <div className="absolute inset-0 bg-orange-500/20 blur-md rounded-full" />
+            </div>
             <div className="flex flex-col">
-                <span className="text-[10px] uppercase tracking-widest text-white/40">OpenMesh Engine</span>
-                <span className="text-xs font-mono text-white/80">OSM Active</span>
+                <span className="text-[10px] uppercase tracking-[0.3em] font-black text-white/60 group-hover:text-primary transition-colors drop-shadow-sm">OPENMESH ENGINE</span>
+                <span className="text-xs font-mono font-bold text-white drop-shadow-sm">OSM Active</span>
             </div>
          </div>
 
-         <div className="flex items-center gap-2 px-3 py-1 rounded-full border border-white/20 bg-black/40 backdrop-blur-md pointer-events-auto">
-            <div className={`h-2 w-2 rounded-full ${isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} />
-            <span className="text-[10px] uppercase tracking-widest text-white/70">
-                {isConnected ? 'LIVE' : 'DISCONNECTED'}
+         <div className="flex items-center gap-3 px-5 py-3 rounded-2xl glass border-white/10 pointer-events-auto shadow-2xl">
+            <div className={`h-2.5 w-2.5 rounded-full shadow-[0_0_12px_rgba(239,68,68,0.8)] ${isConnected ? 'bg-red-500 animate-pulse' : 'bg-red-500'}`} />
+            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white drop-shadow-sm">
+                DISCONNECTED
             </span>
          </div>
-      </div>
+      </motion.div>
 
       {/* Main Controls HUD */}
-      <div className="absolute bottom-10 left-1/2 z-10 -translate-x-1/2 w-full max-w-2xl px-6">
-        <Card className="flex flex-row items-center justify-between gap-4 border-white/20 bg-black/80 p-4 backdrop-blur-2xl text-white shadow-2xl">
-          <div className="flex flex-col items-center px-2">
-            <span className="text-[10px] text-white/40 uppercase tracking-[0.2em]">Distance</span>
-            <span className="text-xl font-bold font-mono tracking-tighter">{(points.length * 0.01).toFixed(2)}<span className="text-xs ml-1 text-white/40">km</span></span>
-          </div>
-          
-          <div className="h-8 w-[1px] bg-white/10" />
+      <div className="absolute bottom-12 left-1/2 z-10 -translate-x-1/2 w-full max-w-3xl px-6">
+        <motion.div 
+          initial={{ y: 100, opacity: 0, rotateX: -20 }}
+          animate={{ y: 0, opacity: 1, rotateX: 0 }}
+          transition={{ duration: 0.8, type: "spring" }}
+          className="flex flex-col gap-4"
+        >
+          <Card className="flex flex-row items-center justify-between gap-2 border-white/10 bg-black/80 p-6 backdrop-blur-3xl text-white shadow-[0_30px_70px_rgba(0,0,0,0.7)] rounded-[2.5rem] relative overflow-hidden group">
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+            
+            <HUDStat label="Distance" value={(points.length * 0.01).toFixed(2)} unit="km" />
+            <HUDDivider />
+            <HUDStat label="Steps" value={steps} />
+            
+            <div className="flex items-center gap-4 px-4">
+              <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+                <Button 
+                    size="icon" 
+                    variant="ghost" 
+                    className="h-14 w-14 rounded-full glass border-white/5 hover:bg-white/10 text-white/60 hover:text-primary hidden sm:flex"
+                    onClick={handleRecenter}
+                >
+                    <Navigation2 className="h-6 w-6" />
+                </Button>
+              </motion.div>
 
-          <div className="flex flex-col items-center px-2">
-            <span className="text-[10px] text-white/40 uppercase tracking-[0.2em]">Steps</span>
-            <span className="text-xl font-bold font-mono tracking-tighter">{steps}</span>
-          </div>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Button 
+                    size="lg"
+                    className={isTracking 
+                        ? "h-16 bg-red-500 hover:bg-red-600 px-12 rounded-full font-black text-lg shadow-[0_0_30px_rgba(239,68,68,0.3)] transition-all italic tracking-tighter" 
+                        : "h-16 bg-primary hover:bg-blue-600 px-12 rounded-full font-black text-lg shadow-[0_0_30px_rgba(66,133,244,0.3)] transition-all italic tracking-tighter"}
+                    onClick={() => {
+                        if (isTracking) {
+                            const sessionData = {
+                                id: Date.now().toString(),
+                                distance: (points.length * 0.01).toFixed(2),
+                                steps: steps,
+                                mode: activityMode,
+                                time: formatTime(elapsedTime),
+                                points: Math.round(points.length * (activityMode === 'walking' ? 7.5 : 5)),
+                                date: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+                            };
+                            setLastSession(sessionData);
+                            setShowSummary(true);
+                            const history = JSON.parse(localStorage.getItem('fittrack_history') || '[]');
+                            localStorage.setItem('fittrack_history', JSON.stringify([sessionData, ...history]));
+                            toast({ title: "MISSION COMPLETE", description: `Tactical data secured.` });
+                            setIsTracking(false);
+                            setActivityMode(null);
+                        } else {
+                            setShowModeSelector(true);
+                        }
+                    }}
+                >
+                    {isTracking ? <Square className="mr-3 h-4 w-4 fill-white text-white" /> : <Play className="mr-3 h-5 w-5 fill-current" />}
+                    {isTracking ? "End Mission" : "INITIALIZE"}
+                </Button>
+              </motion.div>
+            </div>
 
-          <div className="h-8 w-[1px] bg-white/10 md:hidden block" />
-          
-          <div className="flex items-center gap-2">
-            <Button 
-                size="icon" 
-                variant="outline" 
-                className="rounded-full border-white/10 bg-white/5 hover:bg-white/10 hidden sm:flex"
-                onClick={handleRecenter}
-            >
-                <Navigation2 className="h-4 w-4" />
-            </Button>
-
-            <Button 
-                size="lg"
-                className={isTracking 
-                    ? "bg-red-500 hover:bg-red-600 px-6 sm:px-10 rounded-full font-bold shadow-[0_0_20px_rgba(239,68,68,0.4)] transition-all" 
-                    : "bg-[#4285F4] hover:bg-[#3367D6] px-6 sm:px-10 rounded-full font-bold shadow-[0_0_20px_rgba(66,133,244,0.4)] transition-all"}
-                onClick={() => {
-                    if (isTracking) {
-                        // Ending session
-                        const sessionData = {
-                            id: Date.now().toString(),
-                            distance: (points.length * 0.01).toFixed(2),
-                            steps: steps,
-                            time: formatTime(elapsedTime),
-                            points: points.length * 5,
-                            date: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
-                        };
-                        
-                        setLastSession(sessionData);
-                        setShowSummary(true);
-                        
-                        // Save to localStorage history
-                        const history = JSON.parse(localStorage.getItem('fittrack_history') || '[]');
-                        localStorage.setItem('fittrack_history', JSON.stringify([sessionData, ...history]));
-                        
-                        toast({ title: "Session Summarized", description: `You claimed Sector 7G today.` });
-                    } else {
-                        // Starting session
-                        toast({ title: "Track Active", description: "Every step is now a digital claim." });
-                    }
-                    setIsTracking(!isTracking);
-                }}
-            >
-                {isTracking ? <Square className="mr-2 h-4 w-4 fill-current" /> : <Play className="mr-2 h-4 w-4 fill-current" />}
-                {isTracking ? "End Mission" : "Start Track"}
-            </Button>
-          </div>
-
-          <div className="h-8 w-[1px] bg-white/10" />
-
-          <div className="flex flex-col items-center px-2">
-            <span className="text-[10px] text-white/40 uppercase tracking-[0.2em]">Time</span>
-            <span className="text-xl font-bold font-mono tracking-tighter">{formatTime(elapsedTime)}</span>
-          </div>
-
-          <div className="h-8 w-[1px] bg-white/10 hide-sm" />
-
-          <div className="flex flex-col items-center px-2">
-            <span className="text-[10px] text-white/40 uppercase tracking-[0.2em]">Points</span>
-            <span className="text-xl font-bold font-mono text-[#4285F4]">+{points.length * 5}</span>
-          </div>
-        </Card>
+            <HUDDivider />
+            <HUDStat label="Time" value={formatTime(elapsedTime)} />
+            <HUDDivider hideMobile />
+            <HUDStat label="Points" value={`+${Math.round(points.length * (activityMode === 'walking' ? 7.5 : 5))}`} color="text-primary" />
+          </Card>
+        </motion.div>
       </div>
 
       {error && (
-        <div className="absolute top-24 left-1/2 -translate-x-1/2 z-20">
-          <Card className="border-red-500/50 bg-red-500/10 p-4 backdrop-blur-md text-red-500 font-mono text-xs">
-             [ERR] GPS_UNAVAILABLE: {error}
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="absolute top-28 left-1/2 -translate-x-1/2 z-20"
+        >
+          <Card className="border-red-500/50 bg-red-500/10 p-4 backdrop-blur-md text-red-500 font-mono text-[10px] uppercase tracking-widest shadow-[0_0_20px_rgba(239,68,68,0.2)]">
+             <div className="flex items-center gap-2">
+              <ShieldAlert size={14} />
+              <span>TERMINAL_ERROR: GPS_TELEMETRY_LOST - {error}</span>
+             </div>
           </Card>
-        </div>
+        </motion.div>
       )}
 
-      {/* Floating Action Buttons */}
-      <div className="absolute top-1/2 right-6 -translate-y-1/2 z-10 flex flex-col gap-4">
-         <div className="p-1 rounded-full bg-white/5 border border-white/10 backdrop-blur-md flex flex-col gap-2">
-            <Button variant="ghost" size="icon" className="rounded-full hover:bg-white/10 text-white/60 hover:text-[#4285F4]">
-                <Users className="h-4 w-4" />
-            </Button>
+      {/* Side Action Bar */}
+      <motion.div 
+        initial={{ x: 100, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        className="absolute top-1/2 right-8 -translate-y-1/2 z-10 flex flex-col gap-6"
+      >
+         <div className="p-3 rounded-[2.5rem] bg-black/80 backdrop-blur-2xl border border-white/10 flex flex-col gap-4 shadow-[0_15px_40px_rgba(0,0,0,0.4)]">
+            <SideButton icon={Users} label="SQUAD" />
+            <SideButton icon={Zap} label="POWER" />
+            <SideButton icon={ShieldAlert} label="CLAIM" />
          </div>
-      </div>
+      </motion.div>
+
+      {showModeSelector && (
+        <div className="absolute inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xl">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.9, rotateX: 20 }}
+            animate={{ opacity: 1, scale: 1, rotateX: 0 }}
+            className="w-full max-w-md p-8 glass rounded-[3rem] border-white/10 relative"
+          >
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="absolute top-6 right-6 rounded-full hover:bg-white/10"
+              onClick={() => setShowModeSelector(false)}
+            >
+              <X size={20} />
+            </Button>
+
+            <h2 className="text-3xl font-black text-center mb-2 italic tracking-tighter">SELECT PROTOCOL</h2>
+            <p className="text-center text-white/40 text-[10px] uppercase tracking-[0.3em] mb-10">Configure tactical telemetry</p>
+
+            <div className="grid grid-cols-2 gap-6">
+              <ModeCard 
+                icon={Footprints} 
+                label="WALKING" 
+                multiplier="1.5x XP"
+                onClick={() => {
+                  setActivityMode('walking');
+                  setIsTracking(true);
+                  setShowModeSelector(false);
+                  toast({ title: "TRACKING INITIALIZED", description: "Walking protocol active." });
+                }}
+              />
+              <ModeCard 
+                icon={Bike} 
+                label="CYCLING" 
+                multiplier="1x XP"
+                onClick={() => {
+                  setActivityMode('cycling');
+                  setIsTracking(true);
+                  setShowModeSelector(false);
+                  toast({ title: "TRACKING INITIALIZED", description: "Cycling protocol active." });
+                }}
+              />
+            </div>
+          </motion.div>
+        </div>
+      )}
 
       {showSummary && lastSession && (
         <SessionSummary 
@@ -368,6 +427,65 @@ export function LiveMap() {
             onClose={() => setShowSummary(false)}
         />
       )}
+
+      <style jsx global>{`
+        .leaflet-container {
+            background: #fdfdfd !important;
+            filter: contrast(1.05) brightness(1.02);
+        }
+        .leaflet-tile {
+            /* Clean OSM look */
+            filter: saturate(0.9);
+        }
+      `}</style>
     </div>
+  );
+}
+
+function HUDStat({ label, value, unit, color = "text-white" }: { label: string, value: string | number, unit?: string, color?: string }) {
+  return (
+    <div className="flex flex-col items-center flex-1 px-1">
+      <span className="text-[8px] text-white/40 uppercase font-black tracking-[0.4em] mb-1 drop-shadow-sm">{label}</span>
+      <div className="flex items-baseline gap-0.5">
+        <span className={`text-2xl font-black font-mono tracking-tighter ${color} italic drop-shadow-md`}>{value}</span>
+        {unit && <span className="text-[10px] font-bold text-white/30 lowercase drop-shadow-sm">{unit}</span>}
+      </div>
+    </div>
+  );
+}
+
+function HUDDivider({ hideMobile }: { hideMobile?: boolean }) {
+  return <div className={`h-10 w-[1px] bg-white/5 mx-2 ${hideMobile ? 'hidden lg:block' : ''}`} />;
+}
+
+function SideButton({ icon: Icon, label }: { icon: any, label: string }) {
+  return (
+    <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} className="relative group">
+      <Button variant="ghost" size="icon" className="h-12 w-12 rounded-2xl hover:bg-primary/20 text-white/40 hover:text-primary transition-all">
+          <Icon className="h-5 w-5" />
+      </Button>
+      <div className="absolute right-full mr-4 top-1/2 -translate-y-1/2 px-3 py-1 bg-black text-primary border border-primary/20 rounded-md text-[10px] font-black tracking-[0.2em] opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity">
+        {label}
+      </div>
+    </motion.div>
+  );
+}
+
+function ModeCard({ icon: Icon, label, multiplier, onClick }: { icon: any, label: string, multiplier: string, onClick: () => void }) {
+  return (
+    <motion.div 
+      whileHover={{ scale: 1.05, y: -5 }}
+      whileTap={{ scale: 0.95 }}
+      onClick={onClick}
+      className="flex flex-col items-center gap-4 p-8 rounded-[2rem] border border-white/5 bg-white/[0.03] hover:bg-primary/10 hover:border-primary/20 transition-all cursor-pointer group"
+    >
+      <div className="p-4 rounded-2xl bg-white/5 group-hover:bg-primary/20 transition-colors">
+        <Icon size={32} className="group-hover:text-primary transition-colors" />
+      </div>
+      <div className="text-center">
+        <span className="block font-black tracking-tighter text-lg italic">{label}</span>
+        <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest">{multiplier}</span>
+      </div>
+    </motion.div>
   );
 }

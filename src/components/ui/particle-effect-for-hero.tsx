@@ -180,15 +180,22 @@ export const AntiGravityCanvas: React.FC = () => {
       const dy = mouse.y - p.y;
       const distance = Math.sqrt(dx * dx + dy * dy);
       
-      // 2. Mouse Repulsion Force
+      // 2. Mouse Interaction (Attraction/Repulsion Toggle)
       if (mouse.isActive && distance < MOUSE_RADIUS) {
         const forceDirectionX = dx / distance;
         const forceDirectionY = dy / distance;
         const force = (MOUSE_RADIUS - distance) / MOUSE_RADIUS; 
         
-        const repulsion = force * REPULSION_STRENGTH;
-        p.vx -= forceDirectionX * repulsion * 5; 
-        p.vy -= forceDirectionY * repulsion * 5;
+        // Attraction effect + Swirl
+        const attraction = force * 1.5;
+        p.vx += forceDirectionX * attraction; 
+        p.vy += forceDirectionY * attraction;
+
+        // Swirl force (Perpendicular to mouse direction)
+        const swirlX = -forceDirectionY;
+        const swirlY = forceDirectionX;
+        p.vx += swirlX * force * 2;
+        p.vy += swirlY * force * 2;
       }
 
       // 3. Spring Force (Return to Origin)
