@@ -180,3 +180,46 @@
   opacity: 0.15;
   filter: contrast(150%) brightness(150%);
 }
+
+/* ─── Mobile/PWA utilities ─────────────────────────────────────────────── */
+
+/* Hide scrollbar while keeping scrollability */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Safe-area insets for notched phones (iPhone X+, Android gesture nav) */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Prevent pull-to-refresh on mobile ruining the map experience */
+html, body {
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Better touch targets on mobile */
+@media (max-width: 640px) {
+  button, a {
+    touch-action: manipulation;
+  }
+
+  /* Prevent text size adjustment on rotation */
+  body {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+}
+
+/* Leaflet map on mobile — remove tap delay */
+.leaflet-container {
+  touch-action: pan-x pan-y !important;
+}

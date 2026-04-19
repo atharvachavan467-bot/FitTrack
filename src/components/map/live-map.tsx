@@ -31,7 +31,7 @@ export function LiveMap() {
   const [activityMode, setActivityMode] = useState<'walking' | 'cycling' | null>(null);
   const [lastSession, setLastSession] = useState<any>(null);
   
-  const { points, currentLocation, error, elapsedTime, steps } = useLocationTracker(isTracking);
+  const { points, currentLocation, error, elapsedTime, steps, distanceKm, totalDistance, gpsAccuracy, setActivityMode: setTrackerMode } = useLocationTracker(isTracking);
   const { socket, isConnected } = useSocket();
   const { toast } = useToast();
 
@@ -64,13 +64,16 @@ export function LiveMap() {
       attributionControl: false
     });
 
-    // Use Standard OpenStreetMap for the clean, colorful look shown in the reference
+    // Standard OpenStreetMap tiles — same clean, colorful look. maxZoom 19 for maximum detail.
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      maxNativeZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      crossOrigin: true,
     }).addTo(mapRef.current);
 
-    // Add Attribution manually at bottom right
+    // Zoom in close by default for walking accuracy
+    L.control.zoom({ position: 'bottomleft' }).addTo(mapRef.current);
     L.control.attribution({ position: 'bottomright' }).addTo(mapRef.current);
 
     return () => {
@@ -79,10 +82,10 @@ export function LiveMap() {
     };
   }, []);
 
-  // Auto-center on first location fix
+  // Auto-center on first location fix — zoom to street level for accuracy
   useEffect(() => {
     if (currentLocation && mapRef.current && !hasCentered) {
-        mapRef.current.flyTo([currentLocation.latitude, currentLocation.longitude], 17);
+        mapRef.current.flyTo([currentLocation.latitude, currentLocation.longitude], 19, { duration: 1.5 });
         setHasCentered(true);
     }
   }, [currentLocation, hasCentered]);
@@ -92,35 +95,58 @@ export function LiveMap() {
     // Update User Marker
     if (currentLocation && mapRef.current) {
         const userLatLng: L.LatLngExpression = [currentLocation.latitude, currentLocation.longitude];
+        const heading = currentLocation.heading;
+        const markerHtml = `
+          <div style="position:relative;width:48px;height:48px;display:flex;align-items:center;justify-content:center;">
+            ${heading != null ? `
+            <div style="
+              position:absolute;
+              width:0;height:0;
+              border-left:8px solid transparent;
+              border-right:8px solid transparent;
+              border-bottom:20px solid #4285F4;
+              top:-4px;
+              transform:rotate(${heading}deg);
+              transform-origin:8px 28px;
+              filter:drop-shadow(0 0 4px rgba(66,133,244,0.8));
+            "></div>` : ''}
+            <div style="position:absolute;width:48px;height:48px;background:rgba(66,133,244,0.15);border-radius:50%;"></div>
+            <div style="position:absolute;width:22px;height:22px;background:rgba(66,133,244,0.35);border-radius:50%;animation:pulse 2s infinite;"></div>
+            <div style="position:relative;width:16px;height:16px;background:#4285F4;border-radius:50%;border:2.5px solid white;box-shadow:0 0 0 2px rgba(66,133,244,0.4),0 0 20px rgba(66,133,244,0.8);"></div>
+          </div>`;
+
         if (!userMarkerRef.current) {
             userMarkerRef.current = L.marker(userLatLng, {
                 icon: L.divIcon({
                     className: 'user-marker-container',
-                    html: `
-                        <div class="relative flex items-center justify-center">
-                            <div class="absolute w-10 h-10 bg-[#4285F4] rounded-full opacity-20 animate-ping"></div>
-                            <div class="absolute w-6 h-6 bg-[#4285F4] rounded-full opacity-40 animate-pulse"></div>
-                            <div class="relative w-4 h-4 bg-[#4285F4] rounded-full border-2 border-white shadow-[0_0_15px_rgba(66,133,244,0.8)]"></div>
-                        </div>
-                    `,
-                    iconSize: [40, 40],
-                    iconAnchor: [20, 20]
+                    html: markerHtml,
+                    iconSize: [48, 48],
+                    iconAnchor: [24, 24]
                 })
             }).addTo(mapRef.current);
         } else {
             userMarkerRef.current.setLatLng(userLatLng);
+            // Update heading arrow in place
+            const el = userMarkerRef.current.getElement();
+            if (el) el.querySelector('.user-marker-container')?.setAttribute('data-heading', String(heading ?? ''));
+            (userMarkerRef.current as any).setIcon(L.divIcon({
+                className: 'user-marker-container',
+                html: markerHtml,
+                iconSize: [48, 48],
+                iconAnchor: [24, 24]
+            }));
         }
 
-        // Update Accuracy Circle
+        // Update accuracy halo — matches the blue translucent circle Google Maps shows
         if (currentLocation.accuracy) {
             if (!accuracyCircleRef.current) {
                 accuracyCircleRef.current = L.circle(userLatLng, {
                     radius: currentLocation.accuracy,
                     color: '#4285F4',
                     fillColor: '#4285F4',
-                    fillOpacity: 0.1,
-                    weight: 1,
-                    dashArray: '5, 5'
+                    fillOpacity: 0.08,
+                    weight: 1.5,
+                    opacity: 0.4,
                 }).addTo(mapRef.current);
             } else {
                 accuracyCircleRef.current.setLatLng(userLatLng);
@@ -223,7 +249,7 @@ export function LiveMap() {
   };
 
   return (
-    <div className="relative h-screen w-full overflow-hidden bg-[#0a0a0a] selection:bg-none">
+    <div className="relative h-full w-full overflow-hidden bg-[#0a0a0a] selection:bg-none">
       <div ref={mapContainerRef} className="h-full w-full z-0" />
       
       <style jsx global>{`
@@ -250,44 +276,56 @@ export function LiveMap() {
            </Card>
         </div>
       )}
+      {/* GPS Signal Indicator — overlays in top-right */}
+      <div className="absolute top-3 right-3 z-10 flex items-center gap-2 px-3 py-1.5 rounded-xl glass border-white/10 pointer-events-auto shadow-xl">
+         <div className={`h-2 w-2 rounded-full ${
+           gpsAccuracy == null ? 'bg-white/20' :
+           gpsAccuracy <= 8  ? 'bg-green-400 animate-pulse' :
+           gpsAccuracy <= 20 ? 'bg-yellow-400 animate-pulse' :
+           'bg-red-400 animate-pulse'
+         }`} />
+         <span className="text-[8px] font-black uppercase tracking-[0.2em] text-white/60">
+           {gpsAccuracy != null ? `±${Math.round(gpsAccuracy)}m` : 'GPS'}
+         </span>
+      </div>
 
       {/* Top HUD */}
-      <motion.div 
+      <motion.div
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="absolute top-8 left-1/2 -translate-x-1/2 z-10 w-full max-w-xl px-4 flex justify-between gap-6 pointer-events-none"
+        className="absolute top-3 left-3 right-16 z-10 flex justify-start gap-3 pointer-events-none"
       >
-         <div className="flex-1 flex items-center gap-4 px-6 py-3 rounded-2xl glass border-white/10 pointer-events-auto group shadow-2xl">
+         <div className="flex items-center gap-3 px-4 py-2 rounded-xl glass border-white/10 pointer-events-auto shadow-2xl">
             <div className="relative">
-              <Zap size={20} className="text-orange-500 drop-shadow-[0_0_8px_rgba(249,115,22,0.6)] animate-pulse" />
-              <div className="absolute inset-0 bg-orange-500/20 blur-md rounded-full" />
+              <Zap size={16} className="text-orange-500 drop-shadow-[0_0_8px_rgba(249,115,22,0.6)] animate-pulse" />
             </div>
             <div className="flex flex-col">
-                <span className="text-[10px] uppercase tracking-[0.3em] font-black text-white/60 group-hover:text-primary transition-colors drop-shadow-sm">OPENMESH ENGINE</span>
-                <span className="text-xs font-mono font-bold text-white drop-shadow-sm">OSM Active</span>
+                <span className="text-[8px] uppercase tracking-[0.2em] font-black text-white/60">OPENMESH ENGINE</span>
+                <span className="text-[10px] font-mono font-bold text-white">OSM Active</span>
             </div>
          </div>
 
-         <div className="flex items-center gap-3 px-5 py-3 rounded-2xl glass border-white/10 pointer-events-auto shadow-2xl">
-            <div className={`h-2.5 w-2.5 rounded-full shadow-[0_0_12px_rgba(239,68,68,0.8)] ${isConnected ? 'bg-red-500 animate-pulse' : 'bg-red-500'}`} />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white drop-shadow-sm">
-                DISCONNECTED
-            </span>
-         </div>
+         {!isConnected && (
+           <div className="flex items-center gap-2 px-4 py-2 rounded-xl glass border-white/10 pointer-events-auto shadow-2xl">
+              <div className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+              <span className="text-[8px] font-black uppercase tracking-[0.2em] text-white hidden sm:inline">DISCONNECTED</span>
+           </div>
+         )}
       </motion.div>
 
-      {/* Main Controls HUD */}
-      <div className="absolute bottom-12 left-1/2 z-10 -translate-x-1/2 w-full max-w-3xl px-6">
-        <motion.div 
-          initial={{ y: 100, opacity: 0, rotateX: -20 }}
-          animate={{ y: 0, opacity: 1, rotateX: 0 }}
+      {/* Main Controls HUD — responsive bottom bar */}
+      <div className="absolute bottom-0 md:bottom-6 left-0 right-0 z-10 px-3 sm:px-6 pb-2 sm:pb-0">
+        <motion.div
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.8, type: "spring" }}
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-2 sm:gap-4"
         >
-          <Card className="flex flex-row items-center justify-between gap-2 border-white/10 bg-black/80 p-6 backdrop-blur-3xl text-white shadow-[0_30px_70px_rgba(0,0,0,0.7)] rounded-[2.5rem] relative overflow-hidden group">
+          {/* Stats row — hidden on xs, shown on sm+ */}
+          <Card className="hidden sm:flex flex-row items-center justify-between gap-2 border-white/10 bg-black/80 p-4 sm:p-6 backdrop-blur-3xl text-white shadow-[0_30px_70px_rgba(0,0,0,0.7)] rounded-2xl sm:rounded-[2.5rem] relative overflow-hidden group">
             <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
             
-            <HUDStat label="Distance" value={(points.length * 0.01).toFixed(2)} unit="km" />
+            <HUDStat label="Distance" value={distanceKm.toFixed(2)} unit="km" />
             <HUDDivider />
             <HUDStat label="Steps" value={steps} />
             
@@ -311,20 +349,50 @@ export function LiveMap() {
                         : "h-16 bg-primary hover:bg-blue-600 px-12 rounded-full font-black text-lg shadow-[0_0_30px_rgba(66,133,244,0.3)] transition-all italic tracking-tighter"}
                     onClick={() => {
                         if (isTracking) {
+                            const earnedPoints = Math.round(totalDistance * (activityMode === 'walking' ? 0.075 : 0.05));
                             const sessionData = {
-                                id: Date.now().toString(),
-                                distance: (points.length * 0.01).toFixed(2),
-                                steps: steps,
-                                mode: activityMode,
-                                time: formatTime(elapsedTime),
-                                points: Math.round(points.length * (activityMode === 'walking' ? 7.5 : 5)),
-                                date: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+                                metrics: {
+                                    distance: parseFloat(distanceKm.toFixed(3)),
+                                    steps: steps,
+                                    points: earnedPoints,
+                                    time: formatTime(elapsedTime),
+                                },
+                                path: points.map(p => ({ lat: p.latitude, lng: p.longitude, t: p.timestamp })),
+                                date: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }),
+                                mode: activityMode === 'walking' ? 'WALK' : 'CYCLE'
                             };
-                            setLastSession(sessionData);
+
+                            setLastSession({
+                                id: Date.now().toString(),
+                                ...sessionData.metrics,
+                                date: sessionData.date,
+                                mode: sessionData.mode
+                            });
                             setShowSummary(true);
-                            const history = JSON.parse(localStorage.getItem('fittrack_history') || '[]');
-                            localStorage.setItem('fittrack_history', JSON.stringify([sessionData, ...history]));
-                            toast({ title: "MISSION COMPLETE", description: `Tactical data secured.` });
+
+                            // MISSION SYNC PROTOCOL
+                            const syncMission = async () => {
+                                try {
+                                    const res = await fetch("/api/missions", {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify(sessionData)
+                                    });
+                                    if (res.ok) {
+                                        toast({ title: "MISSION SYNC SUCCESS", description: "Telemetry secured in global mesh." });
+                                    } else {
+                                        // Local node persistence fallback
+                                        const history = JSON.parse(localStorage.getItem('fittrack_history') || '[]');
+                                        localStorage.setItem('fittrack_history', JSON.stringify([{ id: Date.now().toString(), ...sessionData.metrics, date: sessionData.date }, ...history]));
+                                        toast({ title: "LOCAL SYNC ACTIVE", description: "Node data secured locally." });
+                                    }
+                                } catch (e) {
+                                    const history = JSON.parse(localStorage.getItem('fittrack_history') || '[]');
+                                    localStorage.setItem('fittrack_history', JSON.stringify([{ id: Date.now().toString(), ...sessionData.metrics, date: sessionData.date }, ...history]));
+                                }
+                            };
+                            syncMission();
+
                             setIsTracking(false);
                             setActivityMode(null);
                         } else {
@@ -341,8 +409,47 @@ export function LiveMap() {
             <HUDDivider />
             <HUDStat label="Time" value={formatTime(elapsedTime)} />
             <HUDDivider hideMobile />
-            <HUDStat label="Points" value={`+${Math.round(points.length * (activityMode === 'walking' ? 7.5 : 5))}`} color="text-primary" />
+            <HUDStat label="Points" value={`+${Math.round(totalDistance * (activityMode === 'walking' ? 0.075 : 0.05))}`} color="text-primary" />
           </Card>
+
+          {/* Mobile action row — always visible, compact */}
+          <div className="sm:hidden flex items-center gap-3 px-2 pb-1">
+            <div className="flex-1 flex items-center justify-around bg-black/80 backdrop-blur-xl rounded-2xl border border-white/10 px-3 py-2">
+              <span className="text-[8px] font-black uppercase text-white/40">DIST</span>
+              <span className="text-sm font-black text-white">{distanceKm.toFixed(2)}<span className="text-[8px] text-white/40 ml-0.5">km</span></span>
+              <span className="text-white/10">|</span>
+              <span className="text-[8px] font-black uppercase text-white/40">STEPS</span>
+              <span className="text-sm font-black text-white">{steps}</span>
+              <span className="text-white/10">|</span>
+              <span className="text-[8px] font-black uppercase text-white/40">TIME</span>
+              <span className="text-sm font-black text-white">{formatTime(elapsedTime)}</span>
+            </div>
+
+            <motion.div whileTap={{ scale: 0.9 }}>
+              <Button
+                className={isTracking
+                  ? "h-12 w-12 rounded-2xl bg-red-500 hover:bg-red-600 shadow-[0_0_20px_rgba(239,68,68,0.4)] p-0"
+                  : "h-12 w-12 rounded-2xl bg-primary hover:bg-blue-600 shadow-[0_0_20px_rgba(66,133,244,0.4)] p-0"}
+                onClick={() => {
+                  if (isTracking) {
+                    const earnedPoints = Math.round(totalDistance * (activityMode === 'walking' ? 0.075 : 0.05));
+                    const sessionData = {
+                      metrics: { distance: parseFloat(distanceKm.toFixed(3)), steps, points: earnedPoints, time: formatTime(elapsedTime) },
+                      path: points.map(p => ({ lat: p.latitude, lng: p.longitude, t: p.timestamp })),
+                      date: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }),
+                      mode: activityMode === 'walking' ? 'WALK' : 'CYCLE'
+                    };
+                    setLastSession({ id: Date.now().toString(), ...sessionData.metrics, date: sessionData.date, mode: sessionData.mode });
+                    setShowSummary(true);
+                    fetch("/api/missions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sessionData) });
+                    setIsTracking(false); setActivityMode(null);
+                  } else { setShowModeSelector(true); }
+                }}
+              >
+                {isTracking ? <Square className="h-5 w-5 fill-white text-white" /> : <Play className="h-5 w-5 fill-current" />}
+              </Button>
+            </motion.div>
+          </div>
         </motion.div>
       </div>
 
@@ -355,7 +462,7 @@ export function LiveMap() {
           <Card className="border-red-500/50 bg-red-500/10 p-4 backdrop-blur-md text-red-500 font-mono text-[10px] uppercase tracking-widest shadow-[0_0_20px_rgba(239,68,68,0.2)]">
              <div className="flex items-center gap-2">
               <ShieldAlert size={14} />
-              <span>TERMINAL_ERROR: GPS_TELEMETRY_LOST - {error}</span>
+              <span>TERMINAL ERROR: GPS TELEMETRY LOST - {error}</span>
              </div>
           </Card>
         </motion.div>
@@ -400,6 +507,7 @@ export function LiveMap() {
                 multiplier="1.5x XP"
                 onClick={() => {
                   setActivityMode('walking');
+                  setTrackerMode('walking');
                   setIsTracking(true);
                   setShowModeSelector(false);
                   toast({ title: "TRACKING INITIALIZED", description: "Walking protocol active." });
@@ -411,6 +519,7 @@ export function LiveMap() {
                 multiplier="1x XP"
                 onClick={() => {
                   setActivityMode('cycling');
+                  setTrackerMode('cycling');
                   setIsTracking(true);
                   setShowModeSelector(false);
                   toast({ title: "TRACKING INITIALIZED", description: "Cycling protocol active." });

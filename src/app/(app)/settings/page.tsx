@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { AntiGravityCanvas } from "@/components/ui/particle-effect-for-hero";
+import { TacticalBackground3D } from "@/components/ui/tactical-background-3d";
 
 function FloatingObject({ icon: Icon, delay = 0, x = "0%", y = "0%", size = 40, duration = 8, opacity = 0.1 }: { icon: any, delay?: number, x?: string, y?: string, size?: number, duration?: number, opacity?: number }) {
   return (
@@ -70,16 +71,7 @@ export default function SettingsPage() {
 
   return (
     <div className="p-4 md:p-8 lg:p-12 space-y-12 min-h-screen text-white relative overflow-hidden bg-[#020202]">
-      {/* Background Layer */}
-      <div className="absolute inset-0 z-0">
-         <AntiGravityCanvas />
-         <div className="absolute inset-0 bg-black/80 backdrop-blur-[2px]" />
-         <div className="absolute inset-0 cyber-grid opacity-10" />
-         
-         {mounted && backgroundElements.map((el, i) => (
-             <FloatingObject key={i} {...el} />
-         ))}
-      </div>
+      <TacticalBackground3D theme="green" intensity="medium" />
 
       <motion.div 
         initial={{ opacity: 0, y: 30 }}
@@ -87,7 +79,7 @@ export default function SettingsPage() {
         className="relative z-10 space-y-12"
       >
           <div className="flex flex-col gap-4">
-            <h1 className="text-5xl md:text-7xl font-black tracking-tighter italic holographic-text uppercase">CORE_PREFERENCES</h1>
+            <h1 className="text-5xl md:text-7xl font-black tracking-tighter italic holographic-text uppercase">CORE PREFERENCES</h1>
             <p className="text-white/40 font-mono text-xs tracking-[0.4em] uppercase font-black">Adjust system parameters and bio-sync priority.</p>
           </div>
 
@@ -130,7 +122,7 @@ export default function SettingsPage() {
                 >
                     <Card className="glass-3d bg-white/[0.02] border-white/5 overflow-hidden backdrop-blur-3xl">
                         <CardHeader className="p-10 border-b border-white/5 bg-white/[0.01]">
-                            <CardTitle className="text-3xl font-black italic tracking-tighter holographic-text">IDENTITY_HANDSHAKE</CardTitle>
+                            <CardTitle className="text-3xl font-black italic tracking-tighter holographic-text">IDENTITY HANDSHAKE</CardTitle>
                             <CardDescription className="text-white/30 uppercase text-[9px] tracking-[0.4em] font-black">Configure how the mesh identifies your node.</CardDescription>
                         </CardHeader>
                         <CardContent className="p-10 space-y-8">
@@ -170,7 +162,7 @@ export default function SettingsPage() {
                 >
                     <Card className="glass-3d bg-white/[0.02] border-white/5 overflow-hidden backdrop-blur-3xl">
                         <CardHeader className="p-10 border-b border-white/5 bg-white/[0.01]">
-                            <CardTitle className="text-3xl font-black italic tracking-tighter holographic-text">OPERATIONAL_SYNC</CardTitle>
+                            <CardTitle className="text-3xl font-black italic tracking-tighter holographic-text">OPERATIONAL SYNC</CardTitle>
                             <CardDescription className="text-white/30 uppercase text-[9px] tracking-[0.4em] font-black">Manage real-time telemetry and visibility.</CardDescription>
                         </CardHeader>
                         <CardContent className="p-10 space-y-8">
@@ -198,13 +190,13 @@ export default function SettingsPage() {
                 >
                     <Card className="glass-3d bg-white/[0.02] border-red-500/10 overflow-hidden backdrop-blur-3xl">
                         <CardHeader className="p-10 border-b border-red-500/10 bg-red-500/[0.02]">
-                            <CardTitle className="text-3xl font-black italic tracking-tighter text-red-500 uppercase">DANGER_ZONE</CardTitle>
+                            <CardTitle className="text-3xl font-black italic tracking-tighter text-red-500 uppercase">DANGER ZONE</CardTitle>
                             <CardDescription className="text-red-500/40 uppercase text-[9px] tracking-[0.4em] font-black">High-risk terminal actions. Proceed with caution.</CardDescription>
                         </CardHeader>
                         <CardContent className="p-10 space-y-8">
                             <div className="flex items-center justify-between group">
                                 <div className="space-y-1">
-                                    <Label className="text-lg font-black italic tracking-tighter text-white group-hover:text-red-500 transition-colors uppercase">PURGE_MISSION_DATA</Label>
+                                    <Label className="text-lg font-black italic tracking-tighter text-white group-hover:text-red-500 transition-colors uppercase">PURGE MISSION DATA</Label>
                                     <p className="text-[11px] text-white/30 font-medium tracking-tight uppercase">Irreversibly delete all historical territorial expansion records.</p>
                                 </div>
                                 <Button 
@@ -217,7 +209,7 @@ export default function SettingsPage() {
                                     }}
                                     className="h-12 px-8 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 rounded-xl font-black italic tracking-tight transition-all"
                                 >
-                                    PURGE_DATA
+                                    PURGE DATA
                                 </Button>
                             </div>
                         </CardContent>
@@ -232,7 +224,7 @@ export default function SettingsPage() {
                         onClick={handleSave} 
                         className="h-14 px-10 bg-primary hover:bg-blue-600 text-white font-black italic tracking-tight rounded-2xl shadow-xl shadow-primary/20 active:scale-95 transition-all"
                     >
-                       <Save className="mr-2 h-4 w-4" /> COMMIT_CHANGES
+                       <Save className="mr-2 h-4 w-4" /> COMMIT CHANGES
                     </Button>
                 </div>
             </div>

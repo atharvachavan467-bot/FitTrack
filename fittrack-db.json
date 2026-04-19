@@ -1,0 +1,246 @@
+{
+  "users": [
+    {
+      "_id": "1776566530417",
+      "username": "atharva",
+      "email": "atharvachavan467@gmail.com",
+      "password": "$2b$12$qgaSaAeesKrpFeelvrvdGuhqWSxW7R1uRuL8QzL2ppUpQRTFsoa5G",
+      "stats": {
+        "totalDistance": 0,
+        "totalPoints": 0,
+        "totalMissions": 0
+      },
+      "level": 1
+    },
+    {
+      "_id": "1776566824273",
+      "username": "pratyush",
+      "email": "pratyush@gmail.com",
+      "password": "$2b$12$nW2QIPkaFrKhPOLrx7.E9e2HRWJPUZHpqZhyc/7sVL2cXBAf.Ocf6",
+      "stats": {
+        "totalDistance": 0,
+        "totalPoints": 0,
+        "totalMissions": 0
+      },
+      "level": 1
+    },
+    {
+      "_id": "1776566961299",
+      "username": "pratyush",
+      "email": "pratyush@fit-track.io",
+      "password": "$2b$12$g/OaYw6ADSayEowEoMO.c.jKF5HCk9AMpi9c71E1jXRdEEXk0aNR2",
+      "stats": {
+        "totalDistance": 0,
+        "totalPoints": 0,
+        "totalMissions": 0
+      },
+      "level": 1
+    },
+    {
+      "_id": "1776567046993",
+      "username": "laksha",
+      "email": "laksha@gmail.com",
+      "password": "$2b$12$Yr/86pot/xD0XCPTwIPcRuDwk6OptXS4FHooW4OpeoiVW.MmMjHNW",
+      "stats": {
+        "totalDistance": 0.01,
+        "totalPoints": 8,
+        "totalMissions": 1
+      },
+      "level": 1
+    },
+    {
+      "_id": "1776567559922",
+      "username": "Aryan",
+      "email": "aryan@gmail.com",
+      "password": "$2b$12$5Czjb813XumWw/ssRl/iuuWpzAUNIzwDB7sJ3409CXFAGNqzvTYd6",
+      "stats": {
+        "totalDistance": 0.03,
+        "totalPoints": 23,
+        "totalMissions": 1
+      },
+      "level": 1,
+      "bio": "Walking the edges of the digital world."
+    },
+    {
+      "_id": "1776571104464",
+      "username": "shreyam",
+      "email": "shreyam@gmail.com",
+      "password": "$2b$12$Ncx8CvqfZjtF4QKFFuLi6ufdFhM.JpWtsTMAU3.PMdcb3M4Dyo8iW",
+      "stats": {
+        "totalDistance": 0.06,
+        "totalPoints": 30,
+        "totalMissions": 3
+      },
+      "level": 1,
+      "bio": "Walking the edges of the digital world."
+    },
+    {
+      "_id": "1776586951338",
+      "username": "divyansh",
+      "email": "divyansh@gmail.com",
+      "password": "$2b$12$NXWQYwJQNrVhj.I7zCioR.r6YDZJC4m3cMMc0KyY.wLrhfbENQ8m6",
+      "stats": {
+        "totalDistance": 0,
+        "totalPoints": 0,
+        "totalMissions": 0
+      },
+      "level": 1,
+      "bio": "Walking the edges of the digital world."
+    },
+    {
+      "_id": "1776587404085",
+      "username": "ritwik",
+      "email": "ritwik@gmail.com",
+      "password": "$2b$12$PZHk4Wp.vAUlpPbz3oY6yeonPybyov5GssXQNHtGvrk4m4nQ5q9zG",
+      "stats": {
+        "totalDistance": 0,
+        "totalPoints": 0,
+        "totalMissions": 0
+      },
+      "level": 1,
+      "bio": "Walking the edges of the digital world."
+    }
+  ],
+  "missions": [
+    {
+      "_id": "1776567447698",
+      "userId": "1776567046993",
+      "metrics": {
+        "distance": 0.01,
+        "steps": 0,
+        "points": 8,
+        "time": "0:16"
+      },
+      "path": [
+        {
+          "lat": 26.799772750000002,
+          "lng": 81.02059375000002
+        }
+      ],
+      "date": "Apr 19, 2026",
+      "mode": "WALK",
+      "createdAt": "2026-04-19T02:57:27.698Z"
+    },
+    {
+      "_id": "1776570091715",
+      "userId": "1776567559922",
+      "metrics": {
+        "distance": 0.03,
+        "steps": 500,
+        "points": 23,
+        "time": "1:20"
+      },
+      "path": [
+        {
+          "lat": 26.799051216894977,
+          "lng": 81.02410023401826
+        },
+        {
+          "lat": 26.799051216894977,
+          "lng": 81.02410023401826
+        },
+        {
+          "lat": 26.799768093404648,
+          "lng": 81.02034924296366
+        }
+      ],
+      "date": "Apr 19, 2026",
+      "mode": "WALK",
+      "createdAt": "2026-04-19T03:41:31.715Z"
+    },
+    {
+      "_id": "1776575245212",
+      "userId": "1776571104464",
+      "metrics": {
+        "distance": 0.06,
+        "steps": 1370,
+        "points": 30,
+        "time": "1:10"
+      },
+      "path": [
+        {
+          "lat": 26.79985007825371,
+          "lng": 81.0200898294893,
+          "t": 1776575173543
+        },
+        {
+          "lat": 26.79985007825371,
+          "lng": 81.0200898294893,
+          "t": 1776575174014
+        },
+        {
+          "lat": 26.80043895893532,
+          "lng": 81.0168390001667,
+          "t": 1776575208233
+        },
+        {
+          "lat": 26.80043895893532,
+          "lng": 81.0168390001667,
+          "t": 1776575219241
+        },
+        {
+          "lat": 26.799768093404648,
+          "lng": 81.02034924296366,
+          "t": 1776575222256
+        },
+        {
+          "lat": 26.80043895893532,
+          "lng": 81.0168390001667,
+          "t": 1776575239825
+        }
+      ],
+      "date": "Apr 19, 2026",
+      "mode": "CYCLE",
+      "integrity": {
+        "score": 0.5,
+        "flags": [
+          "IMPOSSIBLE_VELOCITY: 118.17m/s",
+          "GEOSPATIAL_JUMP: TELEPORTATION_DETECTED"
+        ],
+        "avgVelocity": 29.6147316187689,
+        "verified": false
+      },
+      "createdAt": "2026-04-19T05:07:25.212Z"
+    },
+    {
+      "_id": "1776580191636",
+      "userId": "1776571104464",
+      "metrics": {
+        "distance": 0,
+        "steps": 0,
+        "points": 0,
+        "time": "2:47"
+      },
+      "path": [],
+      "date": "Apr 19, 2026",
+      "mode": "WALK",
+      "integrity": {
+        "score": 1,
+        "flags": [],
+        "avgVelocity": 0,
+        "verified": true
+      },
+      "createdAt": "2026-04-19T06:29:51.636Z"
+    },
+    {
+      "_id": "1776582681298",
+      "userId": "1776571104464",
+      "metrics": {
+        "distance": 0,
+        "steps": 0,
+        "points": 0,
+        "time": "7:36"
+      },
+      "path": [],
+      "date": "Apr 19, 2026",
+      "mode": "WALK",
+      "integrity": {
+        "score": 1,
+        "flags": [],
+        "avgVelocity": 0,
+        "verified": true
+      },
+      "createdAt": "2026-04-19T07:11:21.299Z"
+    }
+  ]
+}

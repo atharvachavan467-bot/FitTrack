@@ -94,7 +94,7 @@ function Sphere3D() {
 
 export default function LoginPage() {
   return (
-    <div className="relative min-h-screen w-full bg-[#030303] overflow-hidden flex items-center justify-center p-6 perspective-2000">
+    <div className="relative min-h-screen w-full bg-[#030303] overflow-hidden flex items-center justify-center p-3 sm:p-6 perspective-2000">
       <MouseFollower />
       
       {/* Background Intelligence Layer */}
@@ -122,7 +122,7 @@ export default function LoginPage() {
         initial={{ opacity: 0, scale: 0.8, rotateY: 20 }}
         animate={{ opacity: 1, scale: 1, rotateY: 0 }}
         transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-px bg-white/5 rounded-[3.5rem] border border-white/10 overflow-hidden glass-3d backdrop-blur-3xl shadow-[0_40px_100px_rgba(0,0,0,0.8)]"
+        className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-px bg-white/5 rounded-[2rem] sm:rounded-[3.5rem] border border-white/10 overflow-hidden glass-3d backdrop-blur-3xl shadow-[0_40px_100px_rgba(0,0,0,0.8)]"
       >
         {/* Left Side: Interactive Tactical Area */}
         <div className="hidden lg:flex flex-col justify-between p-16 relative bg-white/[0.01]">
@@ -175,7 +175,7 @@ export default function LoginPage() {
         </div>
 
         {/* Right Side: Magnetic Terminal */}
-        <div className="p-12 md:p-16 lg:p-20 flex flex-col justify-center items-center bg-black/40 relative">
+        <div className="p-6 sm:p-10 md:p-16 lg:p-20 flex flex-col justify-center items-center bg-black/40 relative">
            <div className="absolute inset-0 scanline opacity-10 pointer-events-none" />
            <div className="w-full max-w-sm space-y-12 relative z-10">
               <div className="text-center space-y-2 lg:hidden">
